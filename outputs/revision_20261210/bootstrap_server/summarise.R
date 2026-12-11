@@ -1,0 +1,11 @@
+files <- sprintf("draws/%05d.rds",1:10000)
+stopifnot(all(file.exists(files)))
+first <- readRDS(files[1])
+draws <- vapply(files,function(f){
+ x<-readRDS(f);stopifnot(identical(dimnames(x),dimnames(first)),all(is.finite(x)))
+ as.numeric(x)
+},numeric(length(first)))
+labels <- expand.grid(term=dimnames(first)[[1]],quantile=dimnames(first)[[2]],outcome=dimnames(first)[[3]])
+result <- cbind(labels,B=ncol(draws),se=apply(draws,1,sd),lower=apply(draws,1,quantile,.025),upper=apply(draws,1,quantile,.975))
+stopifnot(nrow(result)==40)
+write.csv(result,"quantile_bootstrap_R10000.csv",row.names=FALSE)
